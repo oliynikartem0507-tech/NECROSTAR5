@@ -1,0 +1,37 @@
+
+name: Build NECROSTAR APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extract project
+        run: |
+          unzip -q NECROSTAR_Android_Project_cloud_build.zip -d extracted
+
+      - name: Build APK
+        run: |
+          cd extracted/NECROSTAR_Android
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NECROSTAR-APK
+          path: extracted/NECROSTAR_Android/app/build/outputs/apk/debug/*.apk
